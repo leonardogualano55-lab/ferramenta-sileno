@@ -29,13 +29,22 @@ function carica(i) {
   im.addEventListener('load', () => { ultimo = ''; });
   return (fot[i] = im);
 }
-carica(0);
-(async () => {
-  for (let i = 1; i < N; i++) {
-    const im = carica(i);
-    if (i % 8 === 0 && !im.complete) await new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); });
-  }
-})();
+const mezzo = $('.mezzo'), barra = $('.carica'), barraI = $('.carica i');
+let fatti = 0, pronto = false;
+if (SALTO === null) document.documentElement.classList.add('in-carica');
+function finito() {
+  if (pronto) return; pronto = true;
+  document.documentElement.classList.remove('in-carica');
+  barra.style.opacity = 0;
+  if (window.lenis) window.lenis.start();
+  ultimo = '';
+}
+for (let i = 0; i < N; i++) {
+  const im = carica(i);
+  const conta = () => { fatti++; barraI.style.transform = `scaleX(${fatti / N})`; if (fatti >= N) finito(); };
+  if (im.complete) conta(); else { im.addEventListener('load', conta, { once: true }); im.addEventListener('error', conta, { once: true }); }
+}
+setTimeout(finito, 20000);
 
 let W = 0, H = 0;
 function misura() {
@@ -82,6 +91,9 @@ function rendi() {
   const a = clamp(1 - p / 0.05, 0, 1);
   apertura.style.opacity = a; apertura.style.visibility = a > 0 ? 'visible' : 'hidden';
   apertura.style.transform = `translateY(${-(1 - a) * 30}px)`;
+  const m = clamp(Math.min((p - 0.22) / 0.05, (0.66 - p) / 0.05), 0, 1);
+  mezzo.style.opacity = m; mezzo.style.visibility = m > 0 ? 'visible' : 'hidden';
+  mezzo.style.transform = `translateY(calc(-50% + ${(1 - m) * 30}px))`;
   const f = clamp((p - FINE_ZOOM - 0.005) / 0.03, 0, 1);
   finale.style.opacity = f; finale.style.visibility = f > 0 ? 'visible' : 'hidden';
   finale.style.transform = `translateY(calc(-50% + ${(1 - f) * 30}px))`;
@@ -94,6 +106,7 @@ if (!RIDOTTO && SALTO === null) {
   window.lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
+  if (!pronto) lenis.stop();
 }
 gsap.ticker.lagSmoothing(0);
 

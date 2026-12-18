@@ -223,3 +223,8 @@ p{margin:0}
 .finale h2,.finale .occhiello{color:var(--grafite)}
 .finale .sotto{color:var(--grafite);font-weight:600}
 @media (max-width:768px){.finale{top:50%;bottom:auto}}
+html.in-carica,html.in-carica body{overflow:hidden}
+.carica{position:absolute;z-index:5;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12);transition:opacity .6s}
+.carica i{display:block;height:100%;background:var(--giallo);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}
+.mezzo{top:50%;left:auto;right:var(--margine)}
+@media (max-width:768px){.mezzo{right:auto;left:5vw;top:auto;bottom:10vh}}
