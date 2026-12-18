@@ -31,7 +31,7 @@ function carica(i) {
 }
 const mezzo = $('.mezzo'), barra = $('.carica'), barraI = $('.carica i');
 let fatti = 0, pronto = false;
-if (SALTO === null) document.documentElement.classList.add('in-carica');
+// nessun blocco: si scorre subito
 function finito() {
   if (pronto) return; pronto = true;
   document.documentElement.classList.remove('in-carica');
@@ -40,12 +40,20 @@ function finito() {
   if (window.lenis) window.lenis.start();
   ultimo = '';
 }
-for (let i = 0; i < N; i++) {
-  const im = carica(i);
-  const conta = () => { fatti++; barraI.style.transform = `scaleX(${fatti / N})`; if (fatti >= N) finito(); };
-  if (im.complete) conta(); else { im.addEventListener('load', conta, { once: true }); im.addEventListener('error', conta, { once: true }); }
-}
-setTimeout(finito, 20000);
+const ordine = [];
+for (const passo of [8, 4, 2, 1]) for (let i = 0; i < N; i += passo) if (!ordine.includes(i)) ordine.push(i);
+ordine.push(N - 1);
+const PRIMI = Math.ceil(N / 8) + 1;
+const attendi = im => im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); });
+(async () => {
+  for (let k = 0; k < ordine.length; k += 6) {
+    await Promise.all(ordine.slice(k, k + 6).map(i => attendi(carica(i))));
+    fatti = Math.min(k + 6, ordine.length);
+    barraI.style.transform = `scaleX(${Math.min(1, fatti / PRIMI)})`;
+    if (fatti >= PRIMI) finito();
+  }
+})();
+setTimeout(finito, 3000);
 
 let W = 0, H = 0;
 function misura() {
@@ -126,7 +134,7 @@ if (!RIDOTTO && SALTO === null) {
   window.lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
-  if (!pronto) lenis.stop();
+
 }
 gsap.ticker.lagSmoothing(0);
 
