@@ -26,6 +26,7 @@ const pad = i => String(i).padStart(3, '0');
 function carica(i) {
   if (fot[i]) return fot[i];
   const im = new Image(); im.decoding = 'async'; im.src = `film/f${pad(i)}.webp`;
+  im.addEventListener('load', () => { if (im.decode) im.decode().catch(() => {}); }, { once: true });
   im.addEventListener('load', () => { ultimo = ''; });
   return (fot[i] = im);
 }
@@ -80,7 +81,7 @@ function disegna(im, zoom) {
 }
 const bmp = new Map(), inCorso = new Set();
 let centro = 0;
-function prepara(i) {
+function prepara(i) { return;
   for (const k of bmp.keys()) if (Math.abs(k - i) > 36) { bmp.get(k).close && bmp.get(k).close(); bmp.delete(k); }
   for (let d = 0; d <= 30; d++) for (const j of [i + d, i - d]) {
     if (j < 0 || j >= N || bmp.has(j) || inCorso.has(j) || !pronta(fot[j]) || !window.createImageBitmap) continue;
