@@ -17,7 +17,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const film = $('#film');
 const canvas = $('.schermo'), ctx = canvas.getContext('2d');
 const apertura = $('.apertura'), finale = $('.finale');
-const N = 383, FINE_FILM = 0.80, FINE_ZOOM = 0.93;
+const N = 192, FINE_FILM = 0.80, FINE_ZOOM = 0.93;
 const FX = 0.45, FY = 0.38, ZOOM = 9;
 const fot = new Array(N);
 const giallo = new Image(); giallo.src = 'img/giallo.jpg';
@@ -57,7 +57,7 @@ setTimeout(finito, 3000);
 
 let W = 0, H = 0;
 function misura() {
-  const d = Math.min(devicePixelRatio || 1, 1.5);
+  const d = 1;
   W = canvas.width = Math.round(innerWidth * d); H = canvas.height = Math.round(innerHeight * d);
   ultimo = '';
 }
