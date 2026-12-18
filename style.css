@@ -228,3 +228,10 @@ html.in-carica,html.in-carica body{overflow:hidden}
 .carica i{display:block;height:100%;background:var(--giallo);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}
 .mezzo{top:50%;left:auto;right:var(--margine)}
 @media (max-width:768px){.mezzo{right:auto;left:5vw;top:auto;bottom:10vh}}
+.mezzo{background:none;border:0;box-shadow:none;padding:0;width:min(560px,42vw);text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
+.mezzo::before{content:"";position:absolute;z-index:-1;inset:-35% -30% -35% -30%;background:radial-gradient(50% 50% at 50% 50%,rgba(14,16,19,.7),rgba(14,16,19,0) 75%)}
+.mezzo h2{font-size:clamp(36px,4.4vw,70px);line-height:.95}
+.mezzo .sotto{color:#fff}
+@media (max-width:768px){.mezzo{width:80vw}.mezzo h2{font-size:clamp(32px,9vw,44px)}}
+.finale h2,.finale .occhiello,.finale .sotto{color:#fff}
+.finale{text-shadow:0 2px 16px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35)}
