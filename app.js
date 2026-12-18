@@ -41,7 +41,7 @@ function finito() {
   if (window.lenis) window.lenis.start();
   ultimo = '';
 }
-const ordine = [];
+const ordine = [N - 1, 0];
 for (const passo of [8, 4, 2, 1]) for (let i = 0; i < N; i += passo) if (!ordine.includes(i)) ordine.push(i);
 ordine.push(N - 1);
 const PRIMI = Math.ceil(N / 8) + 1;
