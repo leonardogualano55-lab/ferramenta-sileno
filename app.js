@@ -36,6 +36,7 @@ function finito() {
   if (pronto) return; pronto = true;
   document.documentElement.classList.remove('in-carica');
   barra.style.opacity = 0;
+  setTimeout(() => prepara(centro), 0);
   if (window.lenis) window.lenis.start();
   ultimo = '';
 }
@@ -69,13 +70,32 @@ function disegna(im, zoom) {
   const sy = dy0 + FY * dh0 + (H / 2 - (dy0 + FY * dh0)) * k;
   ctx.drawImage(im, sx - FX * dw, sy - FY * dh, dw, dh);
 }
+const bmp = new Map(), inCorso = new Set();
+let centro = 0;
+function prepara(i) {
+  for (const k of bmp.keys()) if (Math.abs(k - i) > 36) { bmp.get(k).close && bmp.get(k).close(); bmp.delete(k); }
+  for (let d = 0; d <= 30; d++) for (const j of [i + d, i - d]) {
+    if (j < 0 || j >= N || bmp.has(j) || inCorso.has(j) || !pronta(fot[j]) || !window.createImageBitmap) continue;
+    inCorso.add(j);
+    createImageBitmap(fot[j]).then(b => { inCorso.delete(j); if (Math.abs(j - centro) <= 36) bmp.set(j, b); else b.close(); }).catch(() => inCorso.delete(j));
+  }
+}
+function disegnaB(b) {
+  const s0 = Math.max(W / b.width, H / b.height), dw = b.width * s0, dh = b.height * s0;
+  ctx.drawImage(b, (W - dw) / 2, (H - dh) / 2, dw, dh);
+}
 function rendi() {
   const p = prog;
   let chiave;
   if (p < FINE_FILM) {
     const i = Math.min(N - 1, Math.round(p / FINE_FILM * (N - 1)));
     chiave = 'f' + i;
-    if (chiave !== ultimo) { const im = pronta(fot[i]) ? fot[i] : vicino(i); disegna(im, 1); ultimo = im === fot[i] ? chiave : ''; }
+    if (i !== centro) { centro = i; prepara(i); }
+    if (chiave !== ultimo) {
+      const b = bmp.get(i);
+      if (b) { disegnaB(b, i); ultimo = chiave; }
+      else { const im = pronta(fot[i]) ? fot[i] : vicino(i); disegna(im, 1); ultimo = im === fot[i] ? chiave : ''; }
+    }
   } else if (p < FINE_ZOOM) {
     const t = (p - FINE_FILM) / (FINE_ZOOM - FINE_FILM);
     const z = 1 + (ZOOM - 1) * (t * t * (3 - 2 * t));
